@@ -1,5 +1,6 @@
 
 from pydantic import BaseModel, Field
+from app.schemas.grounding import GroundingContext
 
 from app.schemas.resume import ResumeProfile
 from app.schemas.interview import (
@@ -9,6 +10,7 @@ from app.schemas.interview import (
 
 
 class QuestionGenerationRequest(BaseModel):
+    grounding: GroundingContext | None = None
     resume_profile: ResumeProfile
 
     blueprint: InterviewBlueprint

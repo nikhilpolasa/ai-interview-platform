@@ -1,38 +1,26 @@
-import express, { Request, Response } from 'express';
-import * as dotenv from 'dotenv'; 
-import cors from 'cors';
-import { prisma } from './lib/prisma'; // Import the client we just made
+import './lib/load-env';
+import { createApp } from './app';
+import { createServer } from 'node:http';
+import { LocalInterviewWorker, localWorkerConfiguration } from './interviews/local-worker';
+import { prisma } from './lib/prisma';
 
-
-dotenv.config();
-
-const app = express();
 const PORT = process.env.PORT || 5000;
+const app = createApp();
+const interviewWorker = new LocalInterviewWorker(localWorkerConfiguration());
+app.locals.interviewWorker = interviewWorker;
 
-app.use(cors());
-app.use(express.json());
-
-app.get('/health', async (req: Request, res: Response) => {
-  try {
-    // Check DB connection by counting users
-    const userCount = await prisma.user.count();
-    
-    res.status(200).json({
-      status: 'success',
-      message: 'Manager Service & Database are healthy',
-      database: 'Connected',
-      currentUsers: userCount,
-      timestamp: new Date().toISOString(),
-    });
-  } catch (error) {
-    res.status(500).json({
-      status: 'error',
-      message: 'Database connection failed',
-      error: error instanceof Error ? error.message : 'Unknown error',
-    });
-  }
-});
-
-app.listen(PORT, () => {
+const server=createServer(app);
+app.locals.voice.attach(server);
+server.listen(PORT, () => {
+  interviewWorker.start();
   console.log(`🚀 Manager Server running at http://localhost:${PORT}`);
 });
+let stopping = false;
+function shutdown() {
+  if (stopping) return;
+  stopping = true;
+  server.close();
+  void interviewWorker.stop().finally(() => prisma.$disconnect());
+}
+process.once('SIGINT', shutdown);
+process.once('SIGTERM', shutdown);

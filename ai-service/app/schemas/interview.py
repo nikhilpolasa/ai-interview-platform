@@ -1,6 +1,7 @@
 
 from typing import Literal
 from pydantic import BaseModel, Field
+from app.schemas.grounding import GroundingContext
 
 from app.schemas.resume import ResumeProfile
 
@@ -15,6 +16,8 @@ class InterviewPlanRequest(BaseModel):
     target_role: str = Field(min_length=3)
     experience_level: ExperienceLevel
     resume_profile: ResumeProfile
+    grounding: GroundingContext | None = None
+    primary_questions: int = Field(default=10, ge=3, le=15)
 
 
 class InterviewSection(BaseModel):

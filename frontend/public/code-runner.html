@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; worker-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
+<title>Isolated coding runner</title>
+<script>
+'use strict';
+addEventListener('message', function initialize(event) {
+  if (event.source !== parent || !event.ports[0]) return;
+  removeEventListener('message', initialize);
+  const port = event.ports[0];
+  let worker = null;
+  let closed = false;
+  const finish = value => {
+    if (closed) return;
+    closed = true;
+    worker?.terminate();
+    port.postMessage(value);
+    port.close();
+  };
+  port.onmessage = () => finish({ ok: false, cancelled: true, error: 'Execution cancelled.', stdout: '' });
+  try {
+    const url = URL.createObjectURL(new Blob([event.data.source], { type: 'text/javascript' }));
+    worker = new Worker(url);
+    URL.revokeObjectURL(url);
+    worker.onmessage = message => finish(message.data);
+    worker.onerror = () => finish({ ok: false, error: 'Isolated worker failed to start.', stdout: '' });
+    worker.postMessage({ code: event.data.code, input: event.data.test.input });
+  } catch {
+    finish({ ok: false, error: 'Isolated browser execution is unavailable.', stdout: '' });
+  }
+});
+</script>

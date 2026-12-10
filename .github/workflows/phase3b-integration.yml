@@ -1,0 +1,112 @@
+name: Phase 3B Linux integration
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/phase3b-integration.yml'
+      - 'backend/**'
+      - 'frontend/**'
+      - 'ai-service/**'
+      - 'sandbox/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase3b-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  phase3b-linux:
+    name: Guarded PostgreSQL and authenticated Chromium
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      CI: 'true'
+      TMPDIR: ${{ runner.temp }}/phase3b-db
+      AI_SERVICE_PYTHON: ${{ github.workspace }}/ai-service/.venv/bin/python
+    steps:
+      - name: Create job-local temporary workspace
+        run: mkdir -p "$TMPDIR" "$RUNNER_TEMP/phase3b-results"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Prepare nonroot disposable PostgreSQL tooling
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(id -u)" -ne 0
+          mkdir -p "$TMPDIR" "$RUNNER_TEMP/phase3b-results"
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-16
+          test -x /usr/lib/postgresql/16/bin/initdb
+          echo 'PG_BIN=/usr/lib/postgresql/16/bin' >> "$GITHUB_ENV"
+      - name: Install locked application and contract dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts --prefix backend
+          npm ci --ignore-scripts --prefix frontend
+          python -m venv ai-service/.venv
+          "$AI_SERVICE_PYTHON" -m pip install -r ai-service/requirements.txt
+          cd backend
+          node node_modules/prisma/build/index.js generate --schema prisma/schema.prisma
+      - name: Install locked Chromium and browser system dependencies
+        working-directory: frontend
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Build and run database-free regressions
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm --prefix backend run typecheck
+          npm --prefix backend run build
+          npm --prefix backend test
+          npm --prefix frontend run build
+          npm --prefix frontend test
+          npm --prefix backend run test:code-browser
+          (cd backend && node --test tests/sql-browser.test.cjs)
+          (cd ai-service && "$AI_SERVICE_PYTHON" -B -m unittest discover -s tests -v)
+      - name: Guarded PostgreSQL integration and migration preservation
+        id: database
+        working-directory: backend
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run test:integration 2>&1 | tee "$RUNNER_TEMP/phase3b-results/postgres.txt"
+      - name: Authenticated MVP browser journeys including JavaScript and TypeScript
+        id: browser
+        if: ${{ !cancelled() && steps.database.outcome != 'skipped' }}
+        working-directory: backend
+        shell: bash
+        run: |
+          set -euo pipefail
+          node tests/run-integration.cjs --web-only 2>&1 | tee "$RUNNER_TEMP/phase3b-results/browser.txt"
+      - name: Verify no disposable cluster directories remain
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -d "$TMPDIR" ] && find "$TMPDIR" -mindepth 1 -maxdepth 1 -name 'interview-pg-*' -print -quit | grep -q .; then
+            echo 'Owned cluster directory remains; harness cleanup was not verified.'
+            exit 1
+          fi
+          echo 'No disposable cluster directories remain.'
+      - name: Upload synthetic test logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase3b-linux-results
+          path: ${{ runner.temp }}/phase3b-results/*.txt
+          if-no-files-found: warn
+          retention-days: 7

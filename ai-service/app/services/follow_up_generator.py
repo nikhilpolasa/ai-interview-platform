@@ -2,6 +2,7 @@
 import json
 import time
 
+from app.interview_provider import provider_client
 from google import genai
 
 from app.core.config import settings
@@ -119,7 +120,7 @@ INTERVIEW CONTEXT:
     start = time.perf_counter()
 
     try:
-        interaction = client.interactions.create(
+        interaction = provider_client(client).interactions.create(
             model="gemini-3.5-flash-lite",
             input=prompt,
             generation_config={

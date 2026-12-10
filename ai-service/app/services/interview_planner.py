@@ -92,6 +92,18 @@ def create_interview_plan(
         ),
     ]
 
+    if request.grounding is not None:
+        requirements = [r.text for r in request.grounding.requirements if r.kind in ('required_skills', 'technologies')][:8]
+        topics = list(dict.fromkeys(requirements + focus_skills + programming + role_topics))[:12]
+        sections = [
+            InterviewSection(name='Role Fundamentals', objective='Explore role requirements through hypothetical technical fundamentals; claims are not demonstrated skill.', topics=topics, question_count=1, difficulty=difficulty),
+            InterviewSection(name='Project Deep Dive', objective='Ask about stated projects; if none are provided, invite a real example without inventing experience.', topics=project_topics, question_count=1, difficulty=difficulty),
+            InterviewSection(name='Behavioral and Collaboration', objective='Ask for a specific example of collaboration, decisions and learning without assuming past events.', topics=['Collaboration','Ownership','Learning from trade-offs'], question_count=1, difficulty='easy'),
+        ]
+        for index in range(request.primary_questions - 3):
+            sections[index % 3].question_count += 1
+        focus_skills = topics
+
     return InterviewBlueprint(
         target_role=request.target_role,
         experience_level=request.experience_level,

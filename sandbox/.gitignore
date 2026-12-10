@@ -1,0 +1,5 @@
+# Operator-local image pins, lock and qualification artifacts are not application configuration.
+qualification-config.json
+qualification-report.json
+qualification.lock
+control-image.txt

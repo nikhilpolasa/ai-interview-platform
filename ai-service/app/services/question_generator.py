@@ -2,6 +2,7 @@
 import json
 import time
 
+from app.interview_provider import provider_client
 from google import genai
 from pydantic import BaseModel, Field
 
@@ -59,6 +60,7 @@ def generate_question(
             for experience in profile.experience[:3]
         ],
         "previous_questions": request.previous_questions[-10:],
+        "source_aware_context": request.grounding.model_dump() if request.grounding else None,
     }
 
     # 3. Build a grounded question-generation prompt.
@@ -82,6 +84,10 @@ Rules:
 12. If asking about functionality not confirmed in the resume, frame it as a hypothetical design question.
 13. Prefer one main technical challenge per question.
 14. Match the depth of the question to the candidate's experience level and requested difficulty.
+15. Source refs identify candidate claims and JD requirements, not proven performance. Use JD needs
+    to choose hypothetical topics. Never turn missing resume evidence into a claim of inability.
+16. For behavioral sections ask for a real example; do not invent an event. Project deep dives must
+    name only a supplied project, otherwise invite the candidate to choose an example.
     
 INTERVIEW CONTEXT:
 """ + json.dumps(context, ensure_ascii=False)
@@ -91,7 +97,7 @@ INTERVIEW CONTEXT:
     start = time.perf_counter()
 
     try:
-        interaction = client.interactions.create(
+        interaction = provider_client(client).interactions.create(
             model="gemini-3.5-flash-lite",
             input=prompt,
             generation_config={
@@ -102,6 +108,7 @@ INTERVIEW CONTEXT:
                 "mime_type": "application/json",
                 "schema": QuestionDraft.model_json_schema(),
             },
+            store=False,
             timeout=30,
         )
     finally:

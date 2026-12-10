@@ -4,27 +4,46 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "nodemon src/index.ts",
+    "dev": "node --watch --require ts-node/register src/index.ts",
+    "dev:offline": "npm --prefix ../frontend run build && node tests/run-integration.cjs --serve",
     "build": "tsc",
-    "start": "node dist/index.js"
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/safety.test.cjs tests/ai-client.test.cjs tests/auth-security.test.cjs tests/mail-security.test.cjs tests/durable-contracts.test.cjs tests/preparation-contracts.test.cjs tests/dialogue-contracts.test.cjs tests/voice-provider.test.cjs tests/qualification-safety.test.cjs tests/database-config.test.cjs tests/artifact-contracts.test.cjs tests/sandbox.test.cjs tests/modes-contracts.test.cjs tests/intelligence-contracts.test.cjs ../sandbox/tests/supervisor.test.cjs ../sandbox/tests/control-launch.test.cjs",
+    "test:integration": "node tests/run-integration.cjs",
+    "mail:work": "ts-node src/mail/worker.ts",
+    "mail:once": "ts-node src/mail/worker.ts --once",
+    "interviews:work": "ts-node src/interviews/run-worker.ts",
+    "interviews:once": "ts-node src/interviews/run-worker.ts --once",
+    "preparation:work": "ts-node src/preparation/run-worker.ts",
+    "preparation:once": "ts-node src/preparation/run-worker.ts --once",
+    "voice:qualify": "node tests/qualify-live-voice.cjs",
+    "test:code-browser": "node --test tests/code-browser.test.cjs"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
-    "@prisma/client": "^6.19.3",
+    "@prisma/client": "7.10.1",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
-    "prisma": "^6.19.3"
+    "ws": "^8.22.1",
+    "@prisma/adapter-pg": "7.10.1",
+    "pg": "^8.16.3"
   },
   "devDependencies": {
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/node": "^25.7.0",
-    "nodemon": "^3.1.14",
+    "@types/pg": "^8.16.0",
+    "@types/ws": "^8.18.2",
     "ts-node": "^10.9.2",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "prisma": "7.10.1"
+  },
+  "engines": {
+    "node": ">=24.0.0"
   }
 }

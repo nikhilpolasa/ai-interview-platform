@@ -1,18 +1,101 @@
 generator client {
   provider = "prisma-client-js"
+  engineType = "client"
 }
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 model User {
   id         String      @id @default(uuid())
   email      String      @unique
   name       String?
+  normalizedEmail String? @unique
+  passwordHash String?
+  emailVerifiedAt DateTime?
+  emailVerificationRequired Boolean @default(false)
+  credentialVersion Int @default(0)
+  mailTokenSequence Int @default(0)
+  emailTokens AccountEmailToken[]
+  mailJobs AccountMailJob[]
+  sessions AuthSession[]
   interviews Interview[]
+  preparationDocuments PreparationDocument[]
+  preparationPreference PreparationPreference?
   createdAt  DateTime    @default(now())
+}
+
+model AuthSession {
+  tokenHash String @id
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  revokedAt DateTime?
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+enum AccountEmailPurpose {
+  VERIFY_EMAIL
+  RESET_PASSWORD
+}
+
+enum AccountMailStatus {
+  PENDING
+  PROCESSING
+  SENT
+  FAILED
+  IGNORED
+}
+
+model AccountMailJob {
+  id String @id @default(uuid())
+  userId String?
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+  purpose AccountEmailPurpose
+  credentialVersion Int?
+  status AccountMailStatus @default(PENDING)
+  attempts Int @default(0)
+  leaseToken String?
+  leaseExpiresAt DateTime?
+  createdAt DateTime @default(now())
+  completedAt DateTime?
+  failureCode String?
+  token AccountEmailToken?
+
+  @@index([status, createdAt])
+  @@index([userId, createdAt])
+}
+
+model AccountEmailToken {
+  tokenHash String @id
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  purpose AccountEmailPurpose
+  jobId String @unique
+  job AccountMailJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  credentialVersion Int
+  sequence Int
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  deliveredAt DateTime?
+  usedAt DateTime?
+  revokedAt DateTime?
+
+  @@index([userId, purpose])
+  @@index([expiresAt])
+}
+
+model LegacyRecoveryReview {
+  id String @id @default(uuid())
+  emailHash String
+  createdAt DateTime @default(now())
+  status String @default("REQUIRES_MANUAL_VERIFICATION")
+
+  @@index([createdAt])
 }
 
 model Interview {
@@ -24,6 +107,32 @@ model Interview {
   questions   Question[]
   status      String     @default("PENDING")
   createdAt   DateTime   @default(now())
+  resumeProfile Json?
+  blueprint Json?
+  currentPrimaryIndex Int @default(0)
+  startedAt DateTime?
+  completedAt DateTime?
+  updatedAt DateTime @default(now()) @updatedAt
+  workflowManaged Boolean @default(false)
+  workflowVersion Int @default(0)
+  workflowEpoch Int @default(0)
+  workflowPhase String @default("IDLE")
+  eventSequence Int @default(0)
+  currentQuestionId String?
+  pendingJobId String?
+  durationSeconds Int @default(1800)
+  activeElapsedMs Int @default(0)
+  responseStartedAt DateTime?
+  maxFollowups Int @default(1)
+  finishRequested Boolean @default(false)
+  summary Json?
+  commands InterviewCommand[]
+  jobs InterviewJob[]
+  events InterviewEvent[]
+  preparation InterviewPreparation?
+
+  @@unique([id, userId])
+
 }
 
 model Question {
@@ -34,4 +143,152 @@ model Question {
   answerText  String?
   feedback    String?
   score       Int?
+  
+  sequence Int?
+
+  kind String @default("PRIMARY")
+
+  parentQuestionId String?
+
+  
+  parentQuestion Question? @relation("QuestionFollowUps", fields: [parentQuestionId], references: [id])
+
+
+  followUps Question[] @relation("QuestionFollowUps")
+
+  topic String?
+  sectionName String?
+  difficulty String?
+
+  evaluation Json?
+  workflowPrimaryIndex Int?
+  sectionIndex Int?
+  rootPrimaryId String?
+  decision Json?
+
+  createdAt DateTime @default(now())
+
+  @@unique([interviewId, sequence])
+
+}
+
+model InterviewCommand {
+  id String @id @default(uuid())
+  interviewId String
+  ownerId String
+  interview Interview @relation(fields: [interviewId, ownerId], references: [id, userId], onDelete: Cascade)
+  key String
+  requestHash String
+  type String
+  httpStatus Int
+  result Json
+  createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+
+  @@unique([interviewId, key])
+}
+
+model InterviewJob {
+  id String @id @default(uuid())
+  interviewId String
+  ownerId String
+  interview Interview @relation(fields: [interviewId, ownerId], references: [id, userId], onDelete: Cascade)
+  kind String
+  status String @default("PENDING")
+  input Json
+  epoch Int
+  attempts Int @default(0)
+  availableAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+  leaseToken String?
+  leaseExpiresAt DateTime?
+  errorCode String?
+  createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+  completedAt DateTime?
+
+  @@index([status, availableAt])
+}
+
+model InterviewEvent {
+  id String @id @default(uuid())
+  interviewId String
+  interview Interview @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+  sequence Int
+  type String
+  payload Json
+  createdAt DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+
+  @@unique([interviewId, sequence])
+}
+
+model PreparationDocument {
+  id String @id @default(uuid())
+  ownerId String
+  owner User @relation(fields: [ownerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  kind String
+  uploadKey String
+  inputHash String
+  filename String?
+  bytes Bytes?
+  expiresAt DateTime?
+  createdAt DateTime @default(dbgenerated("timezone('UTC'::text, now())"))
+  deletedAt DateTime?
+  versions PreparationVersion[]
+
+  @@unique([id, ownerId])
+  @@unique([ownerId, uploadKey])
+  @@index([ownerId, createdAt])
+}
+
+model PreparationVersion {
+  id String @id @default(uuid())
+  documentId String
+  ownerId String
+  document PreparationDocument @relation(fields: [documentId, ownerId], references: [id, ownerId], onDelete: NoAction, onUpdate: NoAction)
+  revision Int
+  editKey String
+  inputHash String
+  sourceText String?
+  profile Json?
+  claims Json?
+  confirmed Boolean @default(false)
+  status String @default("PENDING")
+  attempts Int @default(0)
+  retryCount Int @default(0)
+  availableAt DateTime @default(dbgenerated("timezone('UTC'::text, now())"))
+  leaseToken String?
+  leaseExpiresAt DateTime?
+  errorCode String?
+  createdAt DateTime @default(dbgenerated("timezone('UTC'::text, now())"))
+  resumeBindings InterviewPreparation[] @relation("ResumeBinding")
+  jdBindings InterviewPreparation[] @relation("JDBinding")
+  defaultFor PreparationPreference[]
+
+  @@unique([id, ownerId])
+  @@unique([documentId, revision])
+  @@unique([documentId, editKey])
+  @@index([status, availableAt])
+}
+
+model PreparationPreference {
+  ownerId String @id
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  resumeVersionId String?
+  resumeVersion PreparationVersion? @relation(fields: [resumeVersionId, ownerId], references: [id, ownerId], onDelete: NoAction, onUpdate: NoAction)
+  onboardingPending Boolean @default(false)
+}
+
+model InterviewPreparation {
+  interviewId String @id
+  ownerId String
+  interview Interview @relation(fields: [interviewId, ownerId], references: [id, userId], onDelete: NoAction, onUpdate: NoAction)
+  creationKey String
+  inputHash String
+  resumeVersionId String?
+  resumeVersion PreparationVersion? @relation("ResumeBinding", fields: [resumeVersionId, ownerId], references: [id, ownerId], onDelete: NoAction, onUpdate: NoAction)
+  jdVersionId String?
+  jdVersion PreparationVersion? @relation("JDBinding", fields: [jdVersionId, ownerId], references: [id, ownerId], onDelete: NoAction, onUpdate: NoAction)
+  snapshot Json
+  createdAt DateTime @default(dbgenerated("timezone('UTC'::text, now())"))
+
+  @@unique([ownerId, creationKey])
+  @@unique([interviewId, ownerId])
 }

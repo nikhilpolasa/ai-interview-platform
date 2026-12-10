@@ -1,0 +1,9 @@
+[
+  {"scores":{"technical_accuracy":1,"completeness":1,"reasoning":0,"clarity":0},"used":0,"max":1,"improvements":["Explain the evidence."],"action":"clarify"},
+  {"scores":{"technical_accuracy":2,"completeness":1,"reasoning":1,"clarity":0},"used":0,"max":1,"improvements":["Explain the evidence."],"action":"clarify"},
+  {"scores":{"technical_accuracy":2,"completeness":1,"reasoning":1,"clarity":1},"used":0,"max":1,"improvements":["Explain the evidence."],"action":"follow_up"},
+  {"scores":{"technical_accuracy":3,"completeness":2,"reasoning":1,"clarity":1},"used":1,"max":1,"improvements":["Explain the evidence."],"action":"advance"},
+  {"scores":{"technical_accuracy":3,"completeness":2,"reasoning":2,"clarity":1},"used":0,"max":2,"improvements":["Explain the evidence."],"action":"advance"},
+  {"scores":{"technical_accuracy":2,"completeness":1,"reasoning":1,"clarity":1},"used":0,"max":2,"improvements":["  "],"action":"advance"},
+  {"scores":{"technical_accuracy":2,"completeness":1,"reasoning":1,"clarity":1},"used":0,"max":0,"improvements":["Explain the evidence."],"action":"advance"}
+]
