@@ -1,5 +1,6 @@
 
 import time
+from app.interview_provider import provider_client
 from google import genai
 
 from app.core.config import settings
@@ -64,7 +65,7 @@ RESUME:
     start = time.perf_counter()
 
     try:
-        interaction = client.interactions.create(
+        interaction = provider_client(client).interactions.create(
             model="gemini-3.5-flash-lite",
             input=prompt,
             generation_config={
@@ -75,6 +76,7 @@ RESUME:
                 "mime_type": "application/json",
                 "schema": ResumeProfile.model_json_schema()
             },
+            store=False,
             timeout=30
         )
     finally:
@@ -94,6 +96,6 @@ RESUME:
         profile.email = deterministic["email"]
 
     if deterministic["links"]:
-        profile.links = deterministic["links"]
+        profile.links = list(dict.fromkeys([*profile.links, *deterministic["links"]]))
 
     return profile

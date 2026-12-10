@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; worker-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>Isolated SQL execution</title>
+<script>
+'use strict';
+// Opaque-origin sandbox: receives only synthetic fixtures, query and local engine bytes.
+addEventListener('message',function start(event){
+ if(event.source!==parent||!event.ports[0])return;
+ removeEventListener('message',start);
+ const port=event.ports[0];let worker,timer,done=false;
+ const finish=value=>{if(done)return;done=true;clearTimeout(timer);worker?.terminate();port.postMessage(value);port.close();};
+ port.onmessage=()=>finish({status:'UNAVAILABLE',error:'Execution cancelled.',durationMs:0,matched:0,total:3,engine:'sql.js-1.15.2'});
+ try{
+  const url=URL.createObjectURL(new Blob([event.data.source],{type:'application/javascript'}));
+  worker=new Worker(url);URL.revokeObjectURL(url);
+  timer=setTimeout(()=>finish({status:'UNAVAILABLE',error:'SQLite initialization timed out.',durationMs:0,matched:0,total:3,engine:'sql.js-1.15.2'}),8000);
+  let started=0;
+  worker.onmessage=e=>{
+   if(e.data.ready){clearTimeout(timer);started=performance.now();timer=setTimeout(()=>finish({status:'TIMEOUT',error:'Execution exceeded 1500 ms; worker terminated.',durationMs:performance.now()-started,matched:0,total:3,engine:'sql.js-1.15.2'}),1500);worker.postMessage({query:event.data.query,problem:event.data.problem});}
+   else {const durationMs=performance.now()-started;if(durationMs>1500)finish({status:'TIMEOUT',error:'Late worker result rejected.',durationMs,matched:0,total:3,engine:'sql.js-1.15.2'});else finish({...e.data,durationMs});}
+  };
+  worker.onerror=()=>finish({status:'UNAVAILABLE',error:'SQLite worker unavailable.',durationMs:0,matched:0,total:3,engine:'sql.js-1.15.2'});
+  worker.postMessage({wasm:event.data.wasm},[event.data.wasm]);
+ }catch{finish({status:'UNAVAILABLE',error:'Isolated execution unavailable.',durationMs:0,matched:0,total:3,engine:'sql.js-1.15.2'});}
+});
+</script>

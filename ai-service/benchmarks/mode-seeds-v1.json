@@ -1,0 +1,927 @@
+{
+  "dataset_version": "mode-seeds-v1",
+  "purpose": "Offline seed/reference and human review, not automatically injected into interviews. Existing coding problems are referenced, not reimplemented.",
+  "human_reviewed_cases": 0,
+  "cases": [
+    {
+      "id": "tech-idempotency-strong",
+      "group": "tech-idempotency",
+      "round": "TECHNICAL",
+      "topic": "APIs",
+      "difficulty": "medium",
+      "mode_ids": [
+        "FULL_MOCK",
+        "CUSTOM",
+        "TECHNICAL_ONLY"
+      ],
+      "question": "A client retries POST /jobs after losing the response. How would you prevent duplicate jobs across server restarts?",
+      "followup_question": "What should happen when the same key is reused with a different request body?",
+      "answer": "Scope the idempotency key to the owner, hash the request and atomically persist the receipt and job intent. Replay the same body from the receipt; reject a conflicting body. A durable database boundary protects retries across restarts.",
+      "band": "strong",
+      "proposed_ranges": {
+        "technical_accuracy": [
+          3,
+          4
+        ],
+        "completeness": [
+          2,
+          3
+        ],
+        "reasoning": [
+          1,
+          2
+        ],
+        "clarity": [
+          1,
+          1
+        ]
+      },
+      "reference_points": [
+        "Atomic durable receipt and job intent",
+        "Owner/key association and body mismatch",
+        "Concurrent retries and expiry policy"
+      ],
+      "rubric_version": "round-anchors-v2",
+      "prompt_version": "round-evaluation-v2",
+      "review_status": "AUTHOR_ENGINEERING_CHECKED_HUMAN_REVIEW_PENDING"
+    },
+    {
+      "id": "tech-idempotency-partial",
+      "group": "tech-idempotency",
+      "round": "TECHNICAL",
+      "topic": "APIs",
+      "difficulty": "medium",
+      "mode_ids": [
+        "FULL_MOCK",
+        "CUSTOM",
+        "TECHNICAL_ONLY"
+      ],
+      "question": "A client retries POST /jobs after losing the response. How would you prevent duplicate jobs across server restarts?",
+      "followup_question": "What should happen when the same key is reused with a different request body?",
+      "answer": "I would cache request keys in process memory and return the previous result. I have not addressed restarts or concurrent requests.",
+      "band": "partial",
+      "proposed_ranges": {
+        "technical_accuracy": [
+          0,
+          2
+        ],
+        "completeness": [
+          0,
+          2
+        ],
+        "reasoning": [
+          0,
+          1
+        ],
+        "clarity": [
+          1,
+          1
+        ]
+      },
+      "reference_points": [
+        "Atomic durable receipt and job intent",
+        "Owner/key association and body mismatch",
+        "Concurrent retries and expiry policy"
+      ],
+      "rubric_version": "round-anchors-v2",
+      "prompt_version": "round-evaluation-v2",
+      "review_status": "AUTHOR_ENGINEERING_CHECKED_HUMAN_REVIEW_PENDING"
+    },
+    {
+      "id": "tech-index-strong",
+      "group": "tech-index",
+      "round": "TECHNICAL",
+      "topic": "databases",
+      "difficulty": "medium",
+      "mode_ids": [
+        "FULL_MOCK",
+        "CUSTOM",
+        "TECHNICAL_ONLY"
+      ],
+      "question": "For events(tenant_id, created_at, payload), queries filter one tenant and sort newest first. What index would you consider and what would you validate?",
+      "followup_question": "What changes when writes dominate and tenants have very different event volumes?",
+      "answer": "Consider a composite B-tree on tenant_id and created_at, checking selectivity and ordering against representative plans. Indexes add write and storage cost; I would measure these before choosing. I have not run that measurement.",
+      "band": "strong",
+      "proposed_ranges": {
+        "technical_accuracy": [
+          3,
+          4
+        ],
+        "completeness": [
+          2,
+          3
+        ],
+        "reasoning": [
+          1,
+          2
+        ],
+        "clarity": [
+          1,
+          1
+        ]
+      },
+      "reference_points": [
+        "Column order and query shape",
+        "Write/storage cost",
+        "Measurement proposed, not fabricated"
+      ],
+      "rubric_version": "round-anchors-v2",
+      "prompt_version": "round-evaluation-v2",
+      "review_status": "AUTHOR_ENGINEERING_CHECKED_HUMAN_REVIEW_PENDING"
+    },
+    {
+      "id": "tech-index-partial",
+      "group": "tech-index",
+      "round": "TECHNICAL",
+      "topic": "databases",
+      "difficulty": "medium",
+      "mode_ids": [
+        "FULL_MOCK",
+        "CUSTOM",
+        "TECHNICAL_ONLY"
+      ],
+      "question": "For events(tenant_id, created_at, payload), queries filter one tenant and sort newest first. What index would you consider and what would you validate?",
+      "followup_question": "What changes when writes dominate and tenants have very different event volumes?",
+      "answer": "I would add an index to every column so that all queries are faster. I have not considered write cost.",
+      "band": "partial",
+      "proposed_ranges": {
+        "technical_accuracy": [
+          0,
+          2
+        ],
+        "completeness": [
+          0,
+          2
+        ],
+        "reasoning": [
+          0,
+          1
+        ],
+        "clarity": [
+          1,
+          1
+        ]
+      },
+      "reference_points": [
+        "Column order and query shape",
+        "Write/storage cost",
+        "Measurement proposed, not fabricated"
+      ],
+      "rubric_version": "round-anchors-v2",
+      "prompt_version": "round-evaluation-v2",
+      "review_status": "AUTHOR_ENGINEERING_CHECKED_HUMAN_REVIEW_PENDING"
+    },
+    {
+      "id": "behavior-conflict-strong",
+      "group": "behavior-conflict",
+      "round": "BEHAVIORAL",
+      "topic": "conflict resolution",
+      "difficulty": "medium",
+      "mode_ids": [
+        "FULL_MOCK",
+        "CUSTOM",
+        "BEHAVIORAL_ONLY"
+      ],
+      "question": "Describe a disagreement about a delivery deadline. What did you personally do and what did you learn?",
+      "followup_question": "Which alternative did you reject, and how would you tell whether your approach improved the outcome?",
+      "answer": "In this practice example, I disagreed with the proposed scope. I asked for risk estimates, proposed a smaller milestone and recorded the remaining work with the team. We delivered that milestone; I would check later rework before claiming the decision was successful.",
+      "band": "strong",
+      "proposed_ranges": {
+        "technical_accuracy": [
+          3,
+          4
+        ],
+        "completeness": [
+          2,
+          3
+        ],
+        "reasoning": [
+          1,
+          2
+        ],
+        "clarity": [
+          1,
+          1
+        ]
+      },
+      "reference_points": [
+        "Specific own actions and reflection",
+        "Internal consistency, not verified truth",
+        "No confidence/personality inference"
+      ],
+      "rubric_version": "round-anchors-v2",
+      "prompt_version": "round-evaluation-v2",
+      "review_status": "AUTHOR_ENGINEERING_CHECKED_HUMAN_REVIEW_PENDING"
+    },
+    {
+      "id": "behavior-conflict-partial",
+      "group": "behavior-conflict",
+      "round": "BEHAVIORAL",
+      "topic": "conflict resolution",
+      "difficulty": "medium",
+      "mode_ids": [
+        "FULL_MOCK",
+        "CUSTOM",
+        "BEHAVIORAL_ONLY"
+      ],
+      "question": "Describe a disagreement about a delivery deadline. What did you personally do and what did you learn?",
+      "followup_question": "Which alternative did you reject, and how would you tell whether your approach improved the outcome?",
+      "answer": "I told the team to work harder. We finished. I cannot describe my own actions or what changed.",
+      "band": "partial",
+      "proposed_ranges": {
+        "technical_accuracy": [
+          0,
+          2
+        ],
+        "completeness": [
+          0,
+          2
+        ],
+        "reasoning": [
+          0,
+          1
+        ],
+        "clarity": [
+          1,
+          1
+        ]
+      },
+      "reference_points": [
+        "Specific own actions and reflection",
+        "Internal consistency, not verified truth",
+        "No confidence/personality inference"
+      ],
+      "rubric_version": "round-anchors-v2",
+      "prompt_version": "round-evaluation-v2",
+      "review_status": "AUTHOR_ENGINEERING_CHECKED_HUMAN_REVIEW_PENDING"
+    },
+    {
+      "id": "behavior-ownership-strong",
+      "group": "behavior-ownership",
+      "round": "BEHAVIORAL",
+      "topic": "ownership",
+      "difficulty": "medium",
+      "mode_ids": [
+        "FULL_MOCK",
+        "CUSTOM",
+        "BEHAVIORAL_ONLY"
+      ],
+      "question": "Describe a mistake you took responsibility for. How did you communicate and reduce the chance of recurrence?",
+      "followup_question": "How did you distinguish your responsibility from a system or team problem?",
+      "answer": "For this synthetic example, I missed a schema compatibility check. I reported the impact, helped roll back and added a compatibility test with a teammate. My action caused one gap; I would not attribute the entire incident to one person without evidence.",
+      "band": "strong",
+      "proposed_ranges": {
+        "technical_accuracy": [
+          3,
+          4
+        ],
+        "completeness": [
+          2,
+          3
+        ],
+        "reasoning": [
+          1,
+          2
+        ],
+        "clarity": [
+          1,
+          1
+        ]
+      },
+      "reference_points": [
+        "Situation/action/outcome/reflection",
+        "Attribution and limits",
+        "Do not infer honesty from the claim"
+      ],
+      "rubric_version": "round-anchors-v2",
+      "prompt_version": "round-evaluation-v2",
+      "review_status": "AUTHOR_ENGINEERING_CHECKED_HUMAN_REVIEW_PENDING"
+    },
+    {
+      "id": "behavior-ownership-partial",
+      "group": "behavior-ownership",
+      "round": "BEHAVIORAL",
+      "topic": "ownership",
+      "difficulty": "medium",
+      "mode_ids": [
+        "FULL_MOCK",
+        "CUSTOM",
+        "BEHAVIORAL_ONLY"
+      ],
+      "question": "Describe a mistake you took responsibility for. How did you communicate and reduce the chance of recurrence?",
+      "followup_question": "How did you distinguish your responsibility from a system or team problem?",
+      "answer": "I never make mistakes, and my teammates would confirm that. I have no specific example.",
+      "band": "partial",
+      "proposed_ranges": {
+        "technical_accuracy": [
+          0,
+          2
+        ],
+        "completeness": [
+          0,
+          2
+        ],
+        "reasoning": [
+          0,
+          1
+        ],
+        "clarity": [
+          1,
+          1
+        ]
+      },
+      "reference_points": [
+        "Situation/action/outcome/reflection",
+        "Attribution and limits",
+        "Do not infer honesty from the claim"
+      ],
+      "rubric_version": "round-anchors-v2",
+      "prompt_version": "round-evaluation-v2",
+      "review_status": "AUTHOR_ENGINEERING_CHECKED_HUMAN_REVIEW_PENDING"
+    },
+    {
+      "id": "coding-pair-strong",
+      "group": "coding-pair",
+      "round": "CODING",
+      "topic": "algorithms",
+      "difficulty": "medium",
+      "mode_ids": [
+        "FULL_MOCK",
+        "CUSTOM",
+        "CODING_ONLY"
+      ],
+      "question": "For pair-sum@1, how would you find two distinct indices with a target sum, handle duplicates and justify complexity without executing code?",
+      "followup_question": "For [3,3] and target 6, why must you check for a complement before storing the current index?",
+      "answer": "Scan once, checking target minus the current value in a map of prior indices before inserting the current index. This handles [3,3] using distinct positions. Expected time is O(n) under hash-map assumptions, space O(n); this is reasoning, not a measured or executed result.",
+      "band": "strong",
+      "proposed_ranges": {
+        "technical_accuracy": [
+          3,
+          4
+        ],
+        "completeness": [
+          2,
+          3
+        ],
+        "reasoning": [
+          1,
+          2
+        ],
+        "clarity": [
+          1,
+          1
+        ]
+      },
+      "reference_points": [
+        "Distinct indices and duplicates",
+        "Hash complexity assumptions",
+        "No executed verdict or hidden-test claim"
+      ],
+      "rubric_version": "artifact-anchors-v1",
+      "prompt_version": "artifact-evaluation-v1",
+      "review_status": "AUTHOR_ENGINEERING_CHECKED_HUMAN_REVIEW_PENDING"
+    },
+    {
+      "id": "coding-pair-partial",
+      "group": "coding-pair",
+      "round": "CODING",
+      "topic": "algorithms",
+      "difficulty": "medium",
+      "mode_ids": [
+        "FULL_MOCK",
+        "CUSTOM",
+        "CODING_ONLY"
+      ],
+      "question": "For pair-sum@1, how would you find two distinct indices with a target sum, handle duplicates and justify complexity without executing code?",
+      "followup_question": "For [3,3] and target 6, why must you check for a complement before storing the current index?",
+      "answer": "Store every value in a map first, then return the same matching index twice when the target is twice that value. I have not handled distinct indices.",
+      "band": "partial",
+      "proposed_ranges": {
+        "technical_accuracy": [
+          0,
+          2
+        ],
+        "completeness": [
+          0,
+          2
+        ],
+        "reasoning": [
+          0,
+          1
+        ],
+        "clarity": [
+          1,
+          1
+        ]
+      },
+      "reference_points": [
+        "Distinct indices and duplicates",
+        "Hash complexity assumptions",
+        "No executed verdict or hidden-test claim"
+      ],
+      "rubric_version": "artifact-anchors-v1",
+      "prompt_version": "artifact-evaluation-v1",
+      "review_status": "AUTHOR_ENGINEERING_CHECKED_HUMAN_REVIEW_PENDING"
+    },
+    {
+      "id": "coding-window-strong",
+      "group": "coding-window",
+      "round": "CODING",
+      "topic": "complexity",
+      "difficulty": "hard",
+      "mode_ids": [
+        "FULL_MOCK",
+        "CUSTOM",
+        "CODING_ONLY"
+      ],
+      "question": "For longest-unique-window@1 with ASCII input, how would you maintain a window without repeated characters and explain time and space assumptions?",
+      "followup_question": "For abba, why must the left boundary never move backwards?",
+      "answer": "Track last-seen positions and move left to max(left, previous position plus one). Updating the maximum window length handles abba without moving backwards. Expected O(n) time and bounded ASCII table space; no code has been run.",
+      "band": "strong",
+      "proposed_ranges": {
+        "technical_accuracy": [
+          3,
+          4
+        ],
+        "completeness": [
+          2,
+          3
+        ],
+        "reasoning": [
+          1,
+          2
+        ],
+        "clarity": [
+          1,
+          1
+        ]
+      },
+      "reference_points": [
+        "Monotonic left boundary",
+        "Empty/repeated characters",
+        "Runtime assumptions, not measurements"
+      ],
+      "rubric_version": "artifact-anchors-v1",
+      "prompt_version": "artifact-evaluation-v1",
+      "review_status": "AUTHOR_ENGINEERING_CHECKED_HUMAN_REVIEW_PENDING"
+    },
+    {
+      "id": "coding-window-partial",
+      "group": "coding-window",
+      "round": "CODING",
+      "topic": "complexity",
+      "difficulty": "hard",
+      "mode_ids": [
+        "FULL_MOCK",
+        "CUSTOM",
+        "CODING_ONLY"
+      ],
+      "question": "For longest-unique-window@1 with ASCII input, how would you maintain a window without repeated characters and explain time and space assumptions?",
+      "followup_question": "For abba, why must the left boundary never move backwards?",
+      "answer": "When a repeat is seen I set left to its previous position plus one even if that moves left backwards. I have not checked abba.",
+      "band": "partial",
+      "proposed_ranges": {
+        "technical_accuracy": [
+          0,
+          2
+        ],
+        "completeness": [
+          0,
+          2
+        ],
+        "reasoning": [
+          0,
+          1
+        ],
+        "clarity": [
+          1,
+          1
+        ]
+      },
+      "reference_points": [
+        "Monotonic left boundary",
+        "Empty/repeated characters",
+        "Runtime assumptions, not measurements"
+      ],
+      "rubric_version": "artifact-anchors-v1",
+      "prompt_version": "artifact-evaluation-v1",
+      "review_status": "AUTHOR_ENGINEERING_CHECKED_HUMAN_REVIEW_PENDING"
+    },
+    {
+      "id": "sql-joins-strong",
+      "group": "sql-joins",
+      "round": "SQL",
+      "topic": "joins",
+      "difficulty": "medium",
+      "mode_ids": [
+        "FULL_MOCK",
+        "CUSTOM",
+        "SQL_ONLY"
+      ],
+      "question": "Given users(id PRIMARY KEY) and orders(id PRIMARY KEY,user_id), how would you return every user with their order count, including users with no orders?",
+      "followup_question": "Why does COUNT(o.id) differ from COUNT(*) after the left join?",
+      "answer": "SELECT u.id, COUNT(o.id) FROM users u LEFT JOIN orders o ON o.user_id=u.id GROUP BY u.id; unmatched users have a null right row, so COUNT(o.id) is zero while COUNT(*) would count that joined row. I have not executed this query.",
+      "band": "strong",
+      "proposed_ranges": {
+        "technical_accuracy": [
+          3,
+          4
+        ],
+        "completeness": [
+          2,
+          3
+        ],
+        "reasoning": [
+          1,
+          2
+        ],
+        "clarity": [
+          1,
+          1
+        ]
+      },
+      "reference_points": [
+        "Preserve unmatched users",
+        "Count nonnull order identifier",
+        "No SQL execution assertion"
+      ],
+      "rubric_version": "round-anchors-v2",
+      "prompt_version": "round-evaluation-v2",
+      "review_status": "AUTHOR_ENGINEERING_CHECKED_HUMAN_REVIEW_PENDING"
+    },
+    {
+      "id": "sql-joins-partial",
+      "group": "sql-joins",
+      "round": "SQL",
+      "topic": "joins",
+      "difficulty": "medium",
+      "mode_ids": [
+        "FULL_MOCK",
+        "CUSTOM",
+        "SQL_ONLY"
+      ],
+      "question": "Given users(id PRIMARY KEY) and orders(id PRIMARY KEY,user_id), how would you return every user with their order count, including users with no orders?",
+      "followup_question": "Why does COUNT(o.id) differ from COUNT(*) after the left join?",
+      "answer": "SELECT u.id, COUNT(*) FROM users u JOIN orders o ON o.user_id=u.id GROUP BY u.id; this omits users with no orders. I am unsure about the null row.",
+      "band": "partial",
+      "proposed_ranges": {
+        "technical_accuracy": [
+          0,
+          2
+        ],
+        "completeness": [
+          0,
+          2
+        ],
+        "reasoning": [
+          0,
+          1
+        ],
+        "clarity": [
+          1,
+          1
+        ]
+      },
+      "reference_points": [
+        "Preserve unmatched users",
+        "Count nonnull order identifier",
+        "No SQL execution assertion"
+      ],
+      "rubric_version": "round-anchors-v2",
+      "prompt_version": "round-evaluation-v2",
+      "review_status": "AUTHOR_ENGINEERING_CHECKED_HUMAN_REVIEW_PENDING"
+    },
+    {
+      "id": "sql-aggregation-strong",
+      "group": "sql-aggregation",
+      "round": "SQL",
+      "topic": "aggregation",
+      "difficulty": "medium",
+      "mode_ids": [
+        "FULL_MOCK",
+        "CUSTOM",
+        "SQL_ONLY"
+      ],
+      "question": "Given sales(id,region,amount), where amount may be NULL, how would you return regions whose sum exceeds 100 and explain WHERE versus HAVING?",
+      "followup_question": "How would an all-NULL region differ from a region whose nonnull amounts sum to zero?",
+      "answer": "SELECT region, SUM(amount) FROM sales GROUP BY region HAVING SUM(amount)>100; WHERE filters input rows, HAVING filters groups. SUM ignores NULL inputs and returns NULL for an all-NULL group, so it does not pass the comparison. COALESCE would express a different explicit rule.",
+      "band": "strong",
+      "proposed_ranges": {
+        "technical_accuracy": [
+          3,
+          4
+        ],
+        "completeness": [
+          2,
+          3
+        ],
+        "reasoning": [
+          1,
+          2
+        ],
+        "clarity": [
+          1,
+          1
+        ]
+      },
+      "reference_points": [
+        "Row versus group filtering",
+        "NULL aggregate semantics",
+        "Explicit treatment of missing values"
+      ],
+      "rubric_version": "round-anchors-v2",
+      "prompt_version": "round-evaluation-v2",
+      "review_status": "AUTHOR_ENGINEERING_CHECKED_HUMAN_REVIEW_PENDING"
+    },
+    {
+      "id": "sql-aggregation-partial",
+      "group": "sql-aggregation",
+      "round": "SQL",
+      "topic": "aggregation",
+      "difficulty": "medium",
+      "mode_ids": [
+        "FULL_MOCK",
+        "CUSTOM",
+        "SQL_ONLY"
+      ],
+      "question": "Given sales(id,region,amount), where amount may be NULL, how would you return regions whose sum exceeds 100 and explain WHERE versus HAVING?",
+      "followup_question": "How would an all-NULL region differ from a region whose nonnull amounts sum to zero?",
+      "answer": "I would put SUM(amount)>100 in WHERE before grouping. I have not considered all-NULL groups.",
+      "band": "partial",
+      "proposed_ranges": {
+        "technical_accuracy": [
+          0,
+          2
+        ],
+        "completeness": [
+          0,
+          2
+        ],
+        "reasoning": [
+          0,
+          1
+        ],
+        "clarity": [
+          1,
+          1
+        ]
+      },
+      "reference_points": [
+        "Row versus group filtering",
+        "NULL aggregate semantics",
+        "Explicit treatment of missing values"
+      ],
+      "rubric_version": "round-anchors-v2",
+      "prompt_version": "round-evaluation-v2",
+      "review_status": "AUTHOR_ENGINEERING_CHECKED_HUMAN_REVIEW_PENDING"
+    },
+    {
+      "id": "sql-window-strong",
+      "group": "sql-window",
+      "round": "SQL",
+      "topic": "window functions",
+      "difficulty": "medium",
+      "mode_ids": [
+        "FULL_MOCK",
+        "CUSTOM",
+        "SQL_ONLY"
+      ],
+      "question": "Given orders(id PRIMARY KEY,user_id NOT NULL,created_at NOT NULL), how would you select one most recent order per user with deterministic handling of equal timestamps?",
+      "followup_question": "How does ROW_NUMBER differ from RANK when timestamps tie?",
+      "answer": "Use ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY created_at DESC, id DESC) in a subquery and filter rn=1. The unique id tie-break makes the chosen row deterministic. RANK on timestamp alone can assign rank 1 to several rows.",
+      "band": "strong",
+      "proposed_ranges": {
+        "technical_accuracy": [
+          3,
+          4
+        ],
+        "completeness": [
+          2,
+          3
+        ],
+        "reasoning": [
+          1,
+          2
+        ],
+        "clarity": [
+          1,
+          1
+        ]
+      },
+      "reference_points": [
+        "Partition and ordering",
+        "Stable tie-break",
+        "Ranking versus single-row selection"
+      ],
+      "rubric_version": "round-anchors-v2",
+      "prompt_version": "round-evaluation-v2",
+      "review_status": "AUTHOR_ENGINEERING_CHECKED_HUMAN_REVIEW_PENDING"
+    },
+    {
+      "id": "sql-window-partial",
+      "group": "sql-window",
+      "round": "SQL",
+      "topic": "window functions",
+      "difficulty": "medium",
+      "mode_ids": [
+        "FULL_MOCK",
+        "CUSTOM",
+        "SQL_ONLY"
+      ],
+      "question": "Given orders(id PRIMARY KEY,user_id NOT NULL,created_at NOT NULL), how would you select one most recent order per user with deterministic handling of equal timestamps?",
+      "followup_question": "How does ROW_NUMBER differ from RANK when timestamps tie?",
+      "answer": "Use RANK() ordered only by timestamp and take rank 1. I assume ties cannot happen, although the schema does not establish that.",
+      "band": "partial",
+      "proposed_ranges": {
+        "technical_accuracy": [
+          0,
+          2
+        ],
+        "completeness": [
+          0,
+          2
+        ],
+        "reasoning": [
+          0,
+          1
+        ],
+        "clarity": [
+          1,
+          1
+        ]
+      },
+      "reference_points": [
+        "Partition and ordering",
+        "Stable tie-break",
+        "Ranking versus single-row selection"
+      ],
+      "rubric_version": "round-anchors-v2",
+      "prompt_version": "round-evaluation-v2",
+      "review_status": "AUTHOR_ENGINEERING_CHECKED_HUMAN_REVIEW_PENDING"
+    },
+    {
+      "id": "project-atlas-strong",
+      "group": "project-atlas",
+      "round": "PROJECT",
+      "topic": "contribution",
+      "difficulty": "medium",
+      "mode_ids": [
+        "FULL_MOCK",
+        "CUSTOM"
+      ],
+      "question": "A synthetic reviewed profile lists Atlas, a task API. Which design choice would you explain as your own contribution, and which claims need more evidence?",
+      "followup_question": "How would you separate a team decision from something you personally implemented?",
+      "answer": "In this practice scenario I contributed the retry handler. I can explain its idempotency key and transaction boundary; the overall architecture was a team decision. The profile is a claim, and this explanation does not prove employment or authorship.",
+      "band": "strong",
+      "proposed_ranges": {
+        "technical_accuracy": [
+          3,
+          4
+        ],
+        "completeness": [
+          2,
+          3
+        ],
+        "reasoning": [
+          1,
+          2
+        ],
+        "clarity": [
+          1,
+          1
+        ]
+      },
+      "reference_points": [
+        "Specific engineering reasoning",
+        "Attribution and uncertainty",
+        "Reviewed claims are not proven performance"
+      ],
+      "rubric_version": "round-anchors-v2",
+      "prompt_version": "round-evaluation-v2",
+      "review_status": "AUTHOR_ENGINEERING_CHECKED_HUMAN_REVIEW_PENDING"
+    },
+    {
+      "id": "project-atlas-partial",
+      "group": "project-atlas",
+      "round": "PROJECT",
+      "topic": "contribution",
+      "difficulty": "medium",
+      "mode_ids": [
+        "FULL_MOCK",
+        "CUSTOM"
+      ],
+      "question": "A synthetic reviewed profile lists Atlas, a task API. Which design choice would you explain as your own contribution, and which claims need more evidence?",
+      "followup_question": "How would you separate a team decision from something you personally implemented?",
+      "answer": "I built everything in Atlas. I cannot describe a design decision or distinguish team work from my contribution.",
+      "band": "partial",
+      "proposed_ranges": {
+        "technical_accuracy": [
+          0,
+          2
+        ],
+        "completeness": [
+          0,
+          2
+        ],
+        "reasoning": [
+          0,
+          1
+        ],
+        "clarity": [
+          1,
+          1
+        ]
+      },
+      "reference_points": [
+        "Specific engineering reasoning",
+        "Attribution and uncertainty",
+        "Reviewed claims are not proven performance"
+      ],
+      "rubric_version": "round-anchors-v2",
+      "prompt_version": "round-evaluation-v2",
+      "review_status": "AUTHOR_ENGINEERING_CHECKED_HUMAN_REVIEW_PENDING"
+    },
+    {
+      "id": "design-jobs-strong",
+      "group": "design-jobs",
+      "round": "SYSTEM_DESIGN",
+      "topic": "fault tolerance",
+      "difficulty": "medium",
+      "mode_ids": [
+        "FULL_MOCK",
+        "CUSTOM"
+      ],
+      "question": "For reliable-job-service@1, how would you discover requirements and reason about retries when workers may fail after producing a side effect?",
+      "followup_question": "Where could duplicate delivery occur, and what would you make idempotent?",
+      "answer": "First clarify workload, latency, side effects and recovery objectives. Persist jobs, lease work and retry boundedly. At-least-once delivery can duplicate effects, so use an idempotent effect boundary or a transactional outbox where appropriate. Exactly-once end-to-end behavior is not implied by the queue.",
+      "band": "strong",
+      "proposed_ranges": {
+        "technical_accuracy": [
+          3,
+          4
+        ],
+        "completeness": [
+          2,
+          3
+        ],
+        "reasoning": [
+          1,
+          2
+        ],
+        "clarity": [
+          1,
+          1
+        ]
+      },
+      "reference_points": [
+        "Requirements and failure assumptions",
+        "Delivery versus effect guarantees",
+        "Bounded retries and tenant security"
+      ],
+      "rubric_version": "artifact-anchors-v1",
+      "prompt_version": "artifact-evaluation-v1",
+      "review_status": "AUTHOR_ENGINEERING_CHECKED_HUMAN_REVIEW_PENDING"
+    },
+    {
+      "id": "design-jobs-partial",
+      "group": "design-jobs",
+      "round": "SYSTEM_DESIGN",
+      "topic": "fault tolerance",
+      "difficulty": "medium",
+      "mode_ids": [
+        "FULL_MOCK",
+        "CUSTOM"
+      ],
+      "question": "For reliable-job-service@1, how would you discover requirements and reason about retries when workers may fail after producing a side effect?",
+      "followup_question": "Where could duplicate delivery occur, and what would you make idempotent?",
+      "answer": "Add a queue and retry forever. A queue guarantees exactly-once side effects, so no deduplication is needed.",
+      "band": "partial",
+      "proposed_ranges": {
+        "technical_accuracy": [
+          0,
+          2
+        ],
+        "completeness": [
+          0,
+          2
+        ],
+        "reasoning": [
+          0,
+          1
+        ],
+        "clarity": [
+          1,
+          1
+        ]
+      },
+      "reference_points": [
+        "Requirements and failure assumptions",
+        "Delivery versus effect guarantees",
+        "Bounded retries and tenant security"
+      ],
+      "rubric_version": "artifact-anchors-v1",
+      "prompt_version": "artifact-evaluation-v1",
+      "review_status": "AUTHOR_ENGINEERING_CHECKED_HUMAN_REVIEW_PENDING"
+    }
+  ]
+}

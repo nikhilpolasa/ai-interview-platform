@@ -1,5 +1,6 @@
 
 from pydantic import BaseModel, Field
+from typing import Literal
 
 from app.schemas.question import GeneratedQuestion
 
@@ -23,3 +24,14 @@ class AnswerEvaluationResult(BaseModel):
     strengths: list[str]
     improvements: list[str]
     feedback: str = Field(min_length=10)
+
+
+class EvidenceAnnotation(BaseModel):
+    kind: Literal['feedback','strength','improvement']
+    index: int = Field(ge=0, le=29)
+    dimension: Literal['technical_accuracy','completeness','reasoning','clarity']
+    quote: str = Field(min_length=1, max_length=1000)
+
+
+class GroundedEvaluationResult(AnswerEvaluationResult):
+    evidence: list[EvidenceAnnotation] = Field(max_length=61)

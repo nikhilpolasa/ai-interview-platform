@@ -1,0 +1,8 @@
+{
+  "policyVersion": "isolated-runner-v1",
+  "dedicatedHost": true,
+  "images": {
+    "javascript": { "digest": "REPLACE_WITH_REVIEWED_REGISTRY_IMAGE_AND_SHA256_DIGEST", "version": "REPLACE_WITH_VERIFIED_NODE_PATCH_VERSION" },
+    "python": { "digest": "REPLACE_WITH_REVIEWED_REGISTRY_IMAGE_AND_SHA256_DIGEST", "version": "REPLACE_WITH_VERIFIED_PYTHON_PATCH_VERSION" }
+  }
+}

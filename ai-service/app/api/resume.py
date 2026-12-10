@@ -1,10 +1,11 @@
 import logging
 
-import pymupdf
 from fastapi import APIRouter, HTTPException, UploadFile
 
 from app.schemas.resume import ResumeAnalyzeRequest, ResumeProfile
 from app.services.resume_analyzer import analyze_resume_text
+from app.services.pdf_extractor import extract_pdf, PDFCapacityError
+from starlette.concurrency import run_in_threadpool
 
 
 router = APIRouter(
@@ -23,31 +24,22 @@ async def extract_resume(file: UploadFile):
             detail="Only PDF files are supported"
         )
 
-    contents = await file.read()
+    contents = await file.read(5242881)
+    if len(contents) > 5242880:
+        raise HTTPException(status_code=413, detail='PDF exceeds 5 MiB')
 
     try:
-        document = pymupdf.open(stream=contents)
+        parsed = await run_in_threadpool(extract_pdf, contents)
 
-        text = ""
-
-        for page in document:
-            text += page.get_text() + "\n"
-
-        page_count = len(document)
-        document.close()
-
+    except PDFCapacityError:
+        raise HTTPException(status_code=503, detail='Parser temporarily busy', headers={'Retry-After':'2'})
     except Exception:
         raise HTTPException(
             status_code=400,
             detail="Unable to read the PDF"
         )
 
-    return {
-        "filename": file.filename,
-        "pages": page_count,
-        "characters": len(text),
-        "text": text.strip()
-    }
+    return {"filename": "resume.pdf", **parsed}
 
 
 @router.post(
@@ -59,7 +51,7 @@ def analyze_resume(request: ResumeAnalyzeRequest):
         return analyze_resume_text(request.text)
 
     except Exception:
-        logger.exception("Resume analysis failed")
+        logger.warning("Resume analysis failed")
 
         raise HTTPException(
             status_code=502,

@@ -1,0 +1,20 @@
+{
+  "resumeText": "Synthetic candidate develops Python and PostgreSQL APIs and explains database indexing trade-offs.",
+  "profile": {
+    "name": null, "email": null, "phone": null, "location": null, "summary": null,
+    "skills": ["Python", "PostgreSQL"], "education": [], "experience": [], "projects": [],
+    "achievements": [], "certifications": [], "links": [], "volunteer_experience": [], "participation": []
+  },
+  "blueprint": {
+    "target_role": "Backend Engineer", "experience_level": "junior", "overall_difficulty": "medium",
+    "focus_skills": ["PostgreSQL"],
+    "sections": [{"name": "Data and Persistence", "objective": "Assess database reasoning.", "topics": ["PostgreSQL"], "question_count": 1, "difficulty": "medium"}],
+    "total_questions": 1
+  },
+  "question": {"question": "Explain how a database index affects read and write performance.", "topic": "PostgreSQL", "section_name": "Data and Persistence", "difficulty": "medium"},
+  "evaluation": {
+    "scores": {"technical_accuracy": 3, "completeness": 2, "reasoning": 1, "clarity": 1},
+    "total_score": 7, "strengths": ["Explains indexed lookup."], "improvements": ["Explain write overhead."], "feedback": "Explain the write overhead and storage cost of maintaining an index."
+  },
+  "decision": {"action": "follow_up", "reason": "Answer is partially correct but needs elaboration.", "focus_area": "Explain write overhead."}
+}
