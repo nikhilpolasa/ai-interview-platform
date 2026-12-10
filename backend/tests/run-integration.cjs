@@ -61,7 +61,7 @@ async function main(isolatedPilot) {
     try{run(executable('initdb'), ['-D', dataDir, '-U', 'interview_test', ...(password?['--auth=scram-sha-256','--pwfile',passwordFile]:['--auth=trust']), '--no-locale', '--encoding=UTF8'], { cwd: root, env });}
     finally{if(password)fs.unlinkSync(passwordFile);}
     // This marker proves the responding server is THIS fresh data directory.
-    fs.appendFileSync(path.join(dataDir, 'postgresql.conf'), `\nlisten_addresses = '127.0.0.1'\nport = ${port}\ntimezone = 'Asia/Kolkata'\ninterview_test.token = '${token}'\n`);
+    fs.appendFileSync(path.join(dataDir, 'postgresql.conf'), `\nlisten_addresses = '127.0.0.1'\nunix_socket_directories = ''\nport = ${port}\ntimezone = 'Asia/Kolkata'\ninterview_test.token = '${token}'\n`);
     await new Promise(resolve => reservation.close(resolve));
     // Do not give daemon children inherited pipes: on Windows an inherited pipe
     // keeps spawnSync waiting even after pg_ctl exits successfully.
