@@ -24,11 +24,15 @@ jobs:
     timeout-minutes: 30
     env:
       CI: 'true'
-      TMPDIR: ${{ runner.temp }}/phase3b-db
       AI_SERVICE_PYTHON: ${{ github.workspace }}/ai-service/.venv/bin/python
     steps:
       - name: Create job-local temporary workspace
-        run: mkdir -p "$TMPDIR" "$RUNNER_TEMP/phase3b-results"
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmpdir="$RUNNER_TEMP/phase3b-db"
+          mkdir -p "$tmpdir" "$RUNNER_TEMP/phase3b-results"
+          printf 'TMPDIR=%s\n' "$tmpdir" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
